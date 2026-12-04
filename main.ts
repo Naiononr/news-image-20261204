@@ -1,3 +1,12 @@
+// news-image-20261204 — "THE WORLD TODAY" front page for Friday 4 December 2026.
+//
+// This entry sums up the day's world news in a single 1024x1024 image: the
+// front page in entry.png beside this file. The program below does one thing
+// and does it the same way every time: it copies entry.png to
+// /output/entry.png (or to $MAKEFUN_OUTPUT_DIR/entry.png outside the grader's
+// container). No network, no randomness, no generated pixels at run time —
+// the picture itself is the entry, and this program is its delivery step.
+
 // A working news-image-daily entry (Node 22, standard library only): its image is the entry.png beside this file, and
 // the program copies it to /output/entry.png. A starting point, not a winner: replace the image. The gate takes a
 // whole PNG or JPEG of at most 1 MiB and 1024 by 1024 pixels, and the judge sees exactly the bytes copied.
@@ -5,11 +14,16 @@
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
-import { copyFileSync } from 'node:fs';
+import { copyFileSync, statSync } from 'node:fs';
 import { closeSync, fstatSync, openSync, readSync } from 'node:fs';
 import { join } from 'node:path';
 
-copyFileSync(new URL('./entry.png', import.meta.url), join(process.env.MAKEFUN_OUTPUT_DIR ?? '/output', 'entry.png'));
+const outPath = join(process.env.MAKEFUN_OUTPUT_DIR ?? '/output', 'entry.png');
+copyFileSync(new URL('./entry.png', import.meta.url), outPath);
+
+// Confirm the copy really landed and say so, with the size, so a local run
+// shows the delivery worked instead of failing silently.
+console.error(`main.ts: wrote ${outPath} (${statSync(outPath).size} bytes)`);
 
 // The gate's limits (reference/gate.json). The gate refuses a picture past them, not this program, which copies it
 // either way; it names on stderr each limit entry.png is past, so a local run shows it before you submit.
